@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17674f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GTO训练">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <title>GTO 德州扑克专项训练</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111316;
+      --panel: #1b2026;
+      --panel-2: #222932;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f2f5f7;
+      --muted: #9ca7b3;
+      --green: #22a667;
+      --green-2: #16794d;
+      --red: #d9504f;
+      --amber: #d9a441;
+      --blue: #4b8ed8;
+      --felt: #17674f;
+      --felt-dark: #0d3e33;
+      --chip: #f0c75e;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(430px, 1fr) auto;
+      gap: 12px;
+    }
+
+    .topbar,
+    .side-panel,
+    .feedback,
+    .mobile-actions {
+      background: rgba(27, 32, 38, 0.94);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.32), transparent 26%),
+        linear-gradient(145deg, #d24444, #801f2b);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat-pill {
+      min-width: 72px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .stat-pill b {
+      display: block;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .stat-pill span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .table-wrap {
+      position: relative;
+      min-height: 430px;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08), transparent 42%),
+        linear-gradient(150deg, #102024, #161a1d 55%, #21191a);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .felt {
+      position: absolute;
+      inset: clamp(18px, 4vw, 42px);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.13), transparent 40%),
+        linear-gradient(145deg, var(--felt), var(--felt-dark));
+      border: clamp(10px, 2vw, 18px) solid #6c3f28;
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.08),
+        inset 0 18px 40px rgba(255, 255, 255, 0.08),
+        0 22px 46px rgba(0, 0, 0, 0.38);
+    }
+
+    .felt::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: inherit;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+    }
+
+    .spot-info {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      transform: translateX(-50%);
+      z-index: 2;
+      text-align: center;
+      width: min(88%, 560px);
+    }
+
+    .street-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      font-size: 13px;
+      color: #dbe9ea;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(217, 164, 65, 0.16);
+      flex: 0 0 auto;
+    }
+
+    .board-zone {
+      position: absolute;
+      left: 50%;
+      top: 39%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .pot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(10, 13, 15, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #f7e4ad;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .chip-stack {
+      position: relative;
+      width: 28px;
+      height: 22px;
+    }
+
+    .chip-stack i {
+      position: absolute;
+      width: 24px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--chip);
+      border: 2px solid #7d5720;
+      left: 2px;
+    }
+
+    .chip-stack i:nth-child(1) { top: 0; }
+    .chip-stack i:nth-child(2) { top: 6px; background: #e95c5b; border-color: #842a2d; }
+    .chip-stack i:nth-child(3) { top: 12px; background: #f2f0e8; border-color: #5c6570; }
+
+    .cards {
+      display: flex;
+      gap: clamp(5px, 1vw, 10px);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      width: clamp(46px, 7vw, 70px);
+      aspect-ratio: 0.72;
+      border-radius: 7px;
+      background: #f8f4e9;
+      color: #171a1d;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      box-shadow: 0 7px 12px rgba(0, 0, 0, 0.26);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 6px;
+      font-weight: 850;
+      line-height: 1;
+    }
+
+    .card.red {
+      color: #b62832;
+    }
+
+    .rank {
+      font-size: clamp(15px, 2.1vw, 21px);
+    }
+
+    .suit {
+      align-self: center;
+      justify-self: center;
+      font-size: clamp(18px, 2.6vw, 28px);
+    }
+
+    .suit.small {
+      justify-self: end;
+      align-self: end;
+      font-size: clamp(10px, 1.5vw, 15px);
+    }
+
+    .hero-zone {
+      position: absolute;
+      left: 50%;
+      bottom: 9%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+      width: min(88%, 430px);
+    }
+
+    .hero-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #dfe8ec;
+      font-size: 13px;
+    }
+
+    .seat {
+      position: absolute;
+      z-index: 2;
+      min-width: 88px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(11, 14, 17, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      color: #dbe2e8;
+      font-size: 12px;
+    }
+
+    .seat b {
+      display: block;
+      color: #fff;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    .seat.active {
+      border-color: rgba(217, 164, 65, 0.75);
+      box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.12);
+    }
+
+    .seat-1 { left: 50%; top: 4%; transform: translateX(-50%); }
+    .seat-2 { right: 6%; top: 26%; }
+    .seat-3 { right: 9%; bottom: 20%; }
+    .seat-4 { left: 9%; bottom: 20%; }
+    .seat-5 { left: 6%; top: 26%; }
+
+    .feedback {
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 116px;
+    }
+
+    .feedback.empty {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .result-badge {
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .result-badge.good {
+      background: rgba(34, 166, 103, 0.16);
+      color: #75e3ad;
+      border: 1px solid rgba(34, 166, 103, 0.45);
+    }
+
+    .result-badge.bad {
+      background: rgba(217, 80, 79, 0.15);
+      color: #ff9b9a;
+      border: 1px solid rgba(217, 80, 79, 0.45);
+    }
+
+    .strategy-list {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .strategy-row {
+      display: grid;
+      grid-template-columns: minmax(74px, 110px) 1fr 42px;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), #8bd47b);
+    }
+
+    .explain {
+      margin: 10px 0 0;
+      color: #d7dee4;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .side-panel {
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .section {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      margin: 0 0 9px;
+      font-size: 13px;
+      color: #cdd6de;
+      font-weight: 800;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    select {
+      width: 100%;
+      min-height: 38px;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 9px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: rgba(75, 142, 216, 0.85);
+      box-shadow: 0 0 0 3px rgba(75, 142, 216, 0.18);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn,
+    .secondary-btn,
+    .next-btn {
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--panel-2);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .action-btn:hover,
+    .secondary-btn:hover,
+    .next-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .action-btn:disabled,
+    .next-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(180deg, var(--green), var(--green-2));
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .next-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #4b8ed8, #2e5f9a);
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .secondary-btn.warn {
+      background: rgba(217, 80, 79, 0.14);
+      color: #ffb3b2;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px;
+    }
+
+    .mini b {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 3px;
+    }
+
+    .mini span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cfd8df;
+      font-size: 12px;
+    }
+
+    .mobile-actions {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 8;
+      border-radius: 8px 8px 0 0;
+      margin: 0 -16px calc(-16px - env(safe-area-inset-bottom));
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-actions .actions {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .range-card {
+      display: grid;
+      gap: 8px;
+    }
+
+    .range-grid {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 2px;
+      user-select: none;
+    }
+
+    .range-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      color: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .range-cell.hot {
+      background: rgba(34, 166, 103, 0.72);
+      color: #06130d;
+    }
+
+    .range-cell.current {
+      outline: 2px solid var(--amber);
+      outline-offset: 1px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      }
+
+      .main {
+        grid-template-rows: auto minmax(470px, 58vh) auto;
+      }
+
+      .side-panel {
+        order: -1;
+      }
+
+      .desktop-actions {
+        display: none;
+      }
+
+      .mobile-actions {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 10px;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        gap: 10px;
+      }
+
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .top-stats {
+        justify-content: stretch;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .stat-pill {
+        min-width: 0;
+      }
+
+      h1 {
+        font-size: 17px;
+      }
+
+      .main {
+        grid-template-rows: auto minmax(430px, 58vh) auto;
+      }
+
+      .felt {
+        inset: 22px 8px 26px;
+        border-radius: 36% / 28%;
+      }
+
+      .seat {
+        min-width: 70px;
+        padding: 6px 7px;
+        font-size: 11px;
+      }
+
+      .seat b {
+        font-size: 12px;
+      }
+
+      .seat-1 { top: 5%; }
+      .seat-2 { right: 3%; top: 22%; }
+      .seat-3 { right: 4%; bottom: 25%; }
+      .seat-4 { left: 4%; bottom: 25%; }
+      .seat-5 { left: 3%; top: 22%; }
+
+      .spot-info {
+        top: 13%;
+      }
+
+      .board-zone {
+        top: 41%;
+      }
+
+      .hero-zone {
+        bottom: 8%;
+      }
+
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-actions .actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .strategy-row {
+        grid-template-columns: 82px 1fr 38px;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .app {
+        grid-template-columns: minmax(0, 1fr) 310px;
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .main {
+        grid-template-rows: auto minmax(330px, 1fr);
+      }
+
+      .feedback {
+        display: none;
+      }
+
+      .table-wrap {
+        min-height: 330px;
+      }
+
+      .card {
+        width: 42px;
+      }
+
+      .spot-info {
+        top: 8%;
+      }
+
+      .hero-zone {
+        bottom: 5%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">A</div>
+          <div>
+            <h1>GTO 德州扑克专项训练</h1>
+            <div class="subtitle">单机训练器 · 翻前 / 翻后 / 错题复练</div>
+          </div>
+        </div>
+        <div class="top-stats" aria-live="polite">
+          <div class="stat-pill"><b id="accuracyTop">0%</b><span>正确率</span></div>
+          <div class="stat-pill"><b id="streakTop">0</b><span>连对</span></div>
+          <div class="stat-pill"><b id="doneTop">0</b><span>完成</span></div>
+        </div>
+      </header>
+
+      <section class="table-wrap" aria-label="训练牌桌">
+        <div class="felt"></div>
+        <div class="seat seat-1" id="seatVillainTop"><b>BB</b><span>100bb</span></div>
+        <div class="seat seat-2"><b>CO</b><span>fold</span></div>
+        <div class="seat seat-3"><b>BTN</b><span>fold</span></div>
+        <div class="seat seat-4"><b>SB</b><span>0.5bb</span></div>
+        <div class="seat seat-5 active" id="seatHero"><b>Hero</b><span>行动中</span></div>
+
+        <div class="spot-info">
+          <div class="street-line">
+            <span class="dot"></span>
+            <span id="spotLine">载入题目中</span>
+          </div>
+        </div>
+
+        <div class="board-zone">
+          <div class="pot">
+            <span class="chip-stack" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="potLine">Pot 0bb</span>
+          </div>
+          <div class="cards" id="boardCards" aria-label="公共牌"></div>
+        </div>
+
+        <div class="hero-zone">
+          <div class="hero-label" id="heroMeta">Hero · BTN · 100bb effective</div>
+          <div class="cards" id="heroCards" aria-label="你的手牌"></div>
+        </div>
+      </section>
+
+      <section class="feedback empty" id="feedback">选择一个动作后，会显示 GTO 频率、推荐动作和简短原因。</section>
+
+      <section class="mobile-actions" aria-label="移动端操作区">
+        <div class="actions" id="mobileActionButtons"></div>
+      </section>
+    </main>
+
+    <aside class="side-panel">
+      <section class="section">
+        <p class="section-title">训练设置</p>
+        <div class="control-grid">
+          <label>
+            街道
+            <select id="streetFilter">
+              <option value="all">全部</option>
+              <option value="preflop">翻前</option>
+              <option value="flop">Flop</option>
+              <option value="turn">Turn</option>
+              <option value="river">River</option>
+            </select>
+          </label>
+          <label>
+            难度
+            <select id="difficultyFilter">
+              <option value="all">全部</option>
+              <option value="basic">初级</option>
+              <option value="medium">中级</option>
+              <option value="advanced">高级</option>
+            </select>
+          </label>
+          <label>
+            场景
+            <select id="spotFilter">
+              <option value="all">全部</option>
+              <option value="BTN vs BB SRP">BTN vs BB SRP</option>
+              <option value="SB vs BB">SB vs BB</option>
+              <option value="3Bet Pot">3Bet Pot</option>
+              <option value="River Bluffcatch">River Bluffcatch</option>
+            </select>
+          </label>
+          <label>
+            模式
+            <select id="modeFilter">
+              <option value="normal">随机训练</option>
+              <option value="mistakes">只练错题</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="section desktop-actions">
+        <p class="section-title">你的动作</p>
+        <div class="actions" id="desktopActionButtons"></div>
+      </section>
+
+      <section class="section">
+        <button class="next-btn" id="nextBtn">下一题</button>
+      </section>
+
+      <section class="section">
+        <p class="section-title">训练统计</p>
+        <div class="mini-stats">
+          <div class="mini"><b id="statTotal">0</b><span>总题数</span></div>
+          <div class="mini"><b id="statAccuracy">0%</b><span>正确率</span></div>
+          <div class="mini"><b id="statBestStreak">0</b><span>最高连对</span></div>
+          <div class="mini"><b id="statMistakes">0</b><span>错题</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <p class="section-title">当前专项</p>
+        <div class="tag-list" id="spotTags"></div>
+      </section>
+
+      <section class="section">
+        <p class="section-title">手牌矩阵提示</p>
+        <div class="range-card">
+          <div class="range-grid" id="rangeGrid" aria-label="13x13 手牌矩阵"></div>
+          <div class="tag-list">
+            <span class="tag">高亮为当前手牌类型</span>
+            <span class="tag">绿色为常见继续范围</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="secondary-row">
+          <button class="secondary-btn" id="reviewBtn">复练错题</button>
+          <button class="secondary-btn warn" id="resetBtn">清空统计</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "poker-gto-trainer-v1";
+    const rankOrder = ["A", "K", "Q", "J", "T", "9", "8", "7", "6", "5", "4", "3", "2"];
+    const suitMap = {
+      s: { label: "♠", red: false },
+      h: { label: "♥", red: true },
+      d: { label: "♦", red: true },
+      c: { label: "♣", red: false }
+    };
+
+    const spots = [
+      {
+        id: "pf-btn-open-a5s",
+        street: "preflop",
+        difficulty: "basic",
+        family: "BTN vs BB SRP",
+        title: "BTN 首入，Hero 在 BTN",
+        heroPos: "BTN",
+        villainPos: "BB",
+        effective: "100bb",
+        pot: "1.5bb",
+        hero: ["Ah", "5h"],
+        board: [],
+        tags: ["翻前", "按钮位", "Axs"],
+        range: ["AA", "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s", "A4s", "A3s", "A2s", "KQs", "KJs", "QJs", "JTs", "T9s", "99", "88", "77"],
+        actions: [
+          { name: "Open 2.3bb", freq: 100 },
+          { name: "Fold", freq: 0 }
+        ],
+        explanation: "BTN 范围最宽，A5s 有阻断牌、同花潜力和顺子潜力，是稳定开池手牌。"
+      },
+      {
+        id: "pf-co-vs-3bet-kqo",
+        street: "preflop",
+        difficulty: "medium",
+        family: "3Bet Pot",
+        title: "CO open 后被 BTN 3bet",
+        heroPos: "CO",
+        villainPos: "BTN",
+        effective: "100bb",
+        pot: "10.5bb",
+        hero: ["Kh", "Qd"],
+        board: [],
+        tags: ["翻前", "被 3bet", "KQo"],
+        range: ["AA", "KK", "QQ", "JJ", "TT", "AKs", "AQs", "AJs", "KQs", "AKo", "AQo"],
+        actions: [
+          { name: "Fold", freq: 58 },
+          { name: "Call", freq: 32 },
+          { name: "4Bet", freq: 10 }
+        ],
+        explanation: "KQo 会被 BTN 3bet 范围压制，且反向隐含赔率明显。低频继续可以存在，但默认不应过度防守。"
+      },
+      {
+        id: "pf-sb-vs-bb-q8s",
+        street: "preflop",
+        difficulty: "basic",
+        family: "SB vs BB",
+        title: "SB 折到你，Hero 在 SB",
+        heroPos: "SB",
+        villainPos: "BB",
+        effective: "100bb",
+        pot: "1.5bb",
+        hero: ["Qs", "8s"],
+        board: [],
+        tags: ["翻前", "小盲", "同花高张"],
+        range: ["AA", "KK", "QQ", "JJ", "TT", "99", "88", "AKs", "AQs", "AJs", "ATs", "KQs", "KJs", "QJs", "QTs", "Q9s", "JTs", "T9s", "Q8s"],
+        actions: [
+          { name: "Raise 3bb", freq: 74 },
+          { name: "Limp", freq: 21 },
+          { name: "Fold", freq: 5 }
+        ],
+        explanation: "SB 对 BB 可以打较宽范围。Q8s 具备可玩性，主线是加注，小部分混合 limp。"
+      },
+      {
+        id: "flop-btn-bb-k72-aqhh",
+        street: "flop",
+        difficulty: "basic",
+        family: "BTN vs BB SRP",
+        title: "BTN vs BB 单挑底池，BB check",
+        heroPos: "BTN",
+        villainPos: "BB",
+        effective: "96bb",
+        pot: "5.5bb",
+        hero: ["Ah", "Qh"],
+        board: ["Kc", "7h", "2d"],
+        tags: ["Flop", "K高干燥面", "范围优势"],
+        range: ["AA", "KK", "AKs", "KQs", "KJs", "KTs", "AQs", "AJs", "QJs", "JTs", "77", "22"],
+        actions: [
+          { name: "Bet 33%", freq: 66 },
+          { name: "Check", freq: 34 }
+        ],
+        explanation: "K72 彩虹面偏干，BTN 有明显范围优势。A高带后门同花可以高频小注施压。"
+      },
+      {
+        id: "flop-btn-bb-987-aa",
+        street: "flop",
+        difficulty: "medium",
+        family: "BTN vs BB SRP",
+        title: "BTN vs BB 单挑底池，BB check",
+        heroPos: "BTN",
+        villainPos: "BB",
+        effective: "97bb",
+        pot: "5.5bb",
+        hero: ["As", "Ac"],
+        board: ["9h", "8h", "7c"],
+        tags: ["Flop", "湿润连接面", "超对"],
+        range: ["AA", "KK", "QQ", "JJ", "TT", "T9s", "98s", "87s", "76s", "JTs"],
+        actions: [
+          { name: "Check", freq: 54 },
+          { name: "Bet 75%", freq: 32 },
+          { name: "Bet 33%", freq: 14 }
+        ],
+        explanation: "987 两同花更击中 BB 防守范围。AA 虽强，但需要保护 checking range，不能无脑高频下注。"
+      },
+      {
+        id: "flop-3bet-akq-jj",
+        street: "flop",
+        difficulty: "advanced",
+        family: "3Bet Pot",
+        title: "BTN call SB 3bet，Hero 在 SB",
+        heroPos: "SB",
+        villainPos: "BTN",
+        effective: "92bb",
+        pot: "18.5bb",
+        hero: ["Jh", "Jc"],
+        board: ["Ah", "Kd", "Qs"],
+        tags: ["Flop", "3bet pot", "高张面"],
+        range: ["AA", "KK", "QQ", "AKs", "AQs", "AJs", "KQs", "JJ", "TT", "AKo"],
+        actions: [
+          { name: "Check", freq: 72 },
+          { name: "Bet 33%", freq: 28 }
+        ],
+        explanation: "AKQ 面对双方强范围都很敏感。JJ 有卡顺但摊牌价值弱，主要进入 check 线控制底池。"
+      },
+      {
+        id: "turn-btn-bb-k72-9-aqhh",
+        street: "turn",
+        difficulty: "medium",
+        family: "BTN vs BB SRP",
+        title: "Flop 小注被跟，Turn BB check",
+        heroPos: "BTN",
+        villainPos: "BB",
+        effective: "88bb",
+        pot: "9.2bb",
+        hero: ["Ah", "Qh"],
+        board: ["Kc", "7h", "2d", "9h"],
+        tags: ["Turn", "后门同花听牌", "二次开火"],
+        range: ["AKs", "KQs", "KJs", "A9s", "QJs", "JTs", "T9s", "77", "22"],
+        actions: [
+          { name: "Bet 75%", freq: 61 },
+          { name: "Check", freq: 39 }
+        ],
+        explanation: "9h 给 Hero 增加坚果同花听牌。A高无摊牌价值，适合用较大尺度继续施压中等对子。"
+      },
+      {
+        id: "turn-sb-bb-a64-k-tt",
+        street: "turn",
+        difficulty: "medium",
+        family: "SB vs BB",
+        title: "SB vs BB，Flop check-check，Turn Hero 行动",
+        heroPos: "SB",
+        villainPos: "BB",
+        effective: "96bb",
+        pot: "6bb",
+        hero: ["Td", "Tc"],
+        board: ["Ac", "6s", "4d", "Kh"],
+        tags: ["Turn", "中等对子", "摊牌价值"],
+        range: ["AA", "KK", "AKs", "AQs", "AJs", "KQs", "TT", "99", "88"],
+        actions: [
+          { name: "Check", freq: 83 },
+          { name: "Bet 33%", freq: 17 }
+        ],
+        explanation: "TT 在 A/K 双高张面有一定摊牌价值，但很难从更差牌获得多街价值，主要 check。"
+      },
+      {
+        id: "river-bluffcatch-kq",
+        street: "river",
+        difficulty: "advanced",
+        family: "River Bluffcatch",
+        title: "BTN vs BB，River 面对 75% pot 下注",
+        heroPos: "BB",
+        villainPos: "BTN",
+        effective: "72bb",
+        pot: "34bb",
+        hero: ["Ks", "Qd"],
+        board: ["Kc", "8h", "4s", "2c", "Jc"],
+        tags: ["River", "抓诈唬", "阻断牌"],
+        range: ["KQs", "KJs", "KTs", "QJ", "JTs", "A5s", "A3s", "T9s", "88", "44"],
+        actions: [
+          { name: "Call", freq: 63 },
+          { name: "Fold", freq: 37 }
+        ],
+        explanation: "KQ 阻断部分强 Kx，且不阻断 missed straight draw。面对 75% pot 需要一定防守频率，KQ 通常可跟。"
+      },
+      {
+        id: "river-missed-flush-aq",
+        street: "river",
+        difficulty: "advanced",
+        family: "River Bluffcatch",
+        title: "BTN 三枪，River Hero 无摊牌价值",
+        heroPos: "BTN",
+        villainPos: "BB",
+        effective: "70bb",
+        pot: "41bb",
+        hero: ["Ah", "Qh"],
+        board: ["Kc", "7h", "2d", "9h", "3s"],
+        tags: ["River", "missed draw", "诈唬候选"],
+        range: ["AKs", "KQs", "99", "77", "22", "AhQh", "AhJh", "QhJh", "JTh"],
+        actions: [
+          { name: "Bet 75%", freq: 57 },
+          { name: "Check", freq: 43 }
+        ],
+        explanation: "A高同花听牌未中且摊牌价值不足，阻断部分强 A高跟注范围，是合理诈唬候选。"
+      },
+      {
+        id: "flop-btn-bb-a85-66",
+        street: "flop",
+        difficulty: "basic",
+        family: "BTN vs BB SRP",
+        title: "BTN vs BB，A高彩虹面 BB check",
+        heroPos: "BTN",
+        villainPos: "BB",
+        effective: "98bb",
+        pot: "5.5bb",
+        hero: ["6s", "6d"],
+        board: ["Ac", "8h", "5d"],
+        tags: ["Flop", "中低口袋对", "摊牌价值"],
+        range: ["AA", "AKs", "AQs", "AJs", "ATs", "88", "55", "66", "KQs"],
+        actions: [
+          { name: "Check", freq: 69 },
+          { name: "Bet 33%", freq: 31 }
+        ],
+        explanation: "66 有摊牌价值但很难承受 check-raise。A高面可小注高频，但这类中低对子常混合 check。"
+      },
+      {
+        id: "flop-sb-bb-q42-kq",
+        street: "flop",
+        difficulty: "basic",
+        family: "SB vs BB",
+        title: "SB vs BB 单挑，Hero 翻牌顶对",
+        heroPos: "SB",
+        villainPos: "BB",
+        effective: "97bb",
+        pot: "6bb",
+        hero: ["Kh", "Qh"],
+        board: ["Qs", "4c", "2d"],
+        tags: ["Flop", "顶对", "价值下注"],
+        range: ["AA", "KK", "QQ", "KQs", "QJs", "QTs", "A4s", "A2s", "55"],
+        actions: [
+          { name: "Bet 33%", freq: 76 },
+          { name: "Check", freq: 24 }
+        ],
+        explanation: "Q42 干燥面顶对踢脚好，可以用小注从弱 Qx、4x、口袋对子获得价值。"
+      }
+    ];
+
+    const state = {
+      current: null,
+      answered: false,
+      selected: null,
+      filteredDeck: [],
+      stats: loadStats()
+    };
+
+    const els = {
+      accuracyTop: document.getElementById("accuracyTop"),
+      streakTop: document.getElementById("streakTop"),
+      doneTop: document.getElementById("doneTop"),
+      statTotal: document.getElementById("statTotal"),
+      statAccuracy: document.getElementById("statAccuracy"),
+      statBestStreak: document.getElementById("statBestStreak"),
+      statMistakes: document.getElementById("statMistakes"),
+      streetFilter: document.getElementById("streetFilter"),
+      difficultyFilter: document.getElementById("difficultyFilter"),
+      spotFilter: document.getElementById("spotFilter"),
+      modeFilter: document.getElementById("modeFilter"),
+      spotLine: document.getElementById("spotLine"),
+      potLine: document.getElementById("potLine"),
+      boardCards: document.getElementById("boardCards"),
+      heroCards: document.getElementById("heroCards"),
+      heroMeta: document.getElementById("heroMeta"),
+      feedback: document.getElementById("feedback"),
+      desktopActionButtons: document.getElementById("desktopActionButtons"),
+      mobileActionButtons: document.getElementById("mobileActionButtons"),
+      nextBtn: document.getElementById("nextBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      reviewBtn: document.getElementById("reviewBtn"),
+      spotTags: document.getElementById("spotTags"),
+      rangeGrid: document.getElementById("rangeGrid"),
+      seatHero: document.getElementById("seatHero"),
+      seatVillainTop: document.getElementById("seatVillainTop")
+    };
+
+    function loadStats() {
+      const fallback = {
+        total: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        mistakes: [],
+        byStreet: {}
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveStats() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
+    }
+
+    function cardTemplate(code) {
+      if (!code) {
+        return '<div class="card" aria-hidden="true"><span class="rank">?</span><span class="suit">·</span><span class="suit small">?</span></div>';
+      }
+      const rank = code.slice(0, -1);
+      const suit = suitMap[code.slice(-1)];
+      return `
+        <div class="card ${suit.red ? "red" : ""}" aria-label="${rank}${suit.label}">
+          <span class="rank">${rank}</span>
+          <span class="suit">${suit.label}</span>
+          <span class="suit small">${suit.label}</span>
+        </div>
+      `;
+    }
+
+    function comboKey(cards) {
+      const ranks = cards.map(card => card[0]);
+      const suits = cards.map(card => card.slice(-1));
+      const sorted = ranks.sort((a, b) => rankOrder.indexOf(a) - rankOrder.indexOf(b));
+      if (sorted[0] === sorted[1]) return sorted[0] + sorted[1];
+      return sorted[0] + sorted[1] + (suits[0] === suits[1] ? "s" : "o");
+    }
+
+    function getFilteredSpots() {
+      const street = els.streetFilter.value;
+      const difficulty = els.difficultyFilter.value;
+      const family = els.spotFilter.value;
+      const mode = els.modeFilter.value;
+      let pool = spots.filter(spot => {
+        const streetOk = street === "all" || spot.street === street;
+        const difficultyOk = difficulty === "all" || spot.difficulty === difficulty;
+        const familyOk = family === "all" || spot.family === family;
+        return streetOk && difficultyOk && familyOk;
+      });
+
+      if (mode === "mistakes") {
+        const ids = new Set(state.stats.mistakes);
+        pool = pool.filter(spot => ids.has(spot.id));
+      }
+
+      return pool;
+    }
+
+    function pickSpot() {
+      const pool = getFilteredSpots();
+      if (!pool.length) {
+        renderNoSpot();
+        return;
+      }
+
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.current) {
+        let guard = 0;
+        while (next.id === state.current.id && guard < 8) {
+          next = pool[Math.floor(Math.random() * pool.length)];
+          guard += 1;
+        }
+      }
+      state.current = next;
+      state.answered = false;
+      state.selected = null;
+      renderSpot();
+    }
+
+    function renderNoSpot() {
+      state.current = null;
+      state.answered = true;
+      els.spotLine.textContent = "当前筛选没有可训练题目";
+      els.potLine.textContent = "Pot --";
+      els.heroMeta.textContent = "调整筛选条件或返回随机训练";
+      els.heroCards.innerHTML = [null, null].map(cardTemplate).join("");
+      els.boardCards.innerHTML = [null, null, null].map(cardTemplate).join("");
+      els.spotTags.innerHTML = '<span class="tag">无可用题目</span>';
+      els.desktopActionButtons.innerHTML = "";
+      els.mobileActionButtons.innerHTML = "";
+      els.rangeGrid.innerHTML = "";
+      els.feedback.className = "feedback empty";
+      els.feedback.textContent = els.modeFilter.value === "mistakes"
+        ? "暂无错题。完成训练并答错后，这里会进入错题复练。"
+        : "当前筛选组合没有题目，请换一个街道、难度或场景。";
+      updateStatsUI();
+    }
+
+    function renderSpot() {
+      const spot = state.current;
+      els.spotLine.textContent = `${spot.title} · ${spot.street.toUpperCase()}`;
+      els.potLine.textContent = `Pot ${spot.pot}`;
+      els.heroMeta.textContent = `Hero · ${spot.heroPos} · ${spot.effective} effective`;
+      els.heroCards.innerHTML = spot.hero.map(cardTemplate).join("");
+      els.boardCards.innerHTML = (spot.board.length ? spot.board : [null, null, null]).map(cardTemplate).join("");
+      els.seatHero.querySelector("b").textContent = spot.heroPos;
+      els.seatHero.querySelector("span").textContent = "Hero 行动";
+      els.seatVillainTop.querySelector("b").textContent = spot.villainPos;
+      els.seatVillainTop.querySelector("span").textContent = "Villain";
+
+      renderTags();
+      renderActions();
+      renderRangeGrid();
+      renderFeedbackEmpty();
+      updateStatsUI();
+    }
+
+    function renderTags() {
+      els.spotTags.innerHTML = state.current.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
+    }
+
+    function renderActions() {
+      const actions = state.current.actions.map((action, index) => {
+        const primary = index === 0 ? " primary" : "";
+        return `<button class="action-btn${primary}" data-action="${action.name}">${action.name}</button>`;
+      }).join("");
+      els.desktopActionButtons.innerHTML = actions;
+      els.mobileActionButtons.innerHTML = actions;
+      [...document.querySelectorAll(".action-btn")].forEach(button => {
+        button.addEventListener("click", () => answer(button.dataset.action));
+      });
+    }
+
+    function renderFeedbackEmpty() {
+      els.feedback.className = "feedback empty";
+      els.feedback.textContent = "选择一个动作后，会显示 GTO 频率、推荐动作和简短原因。";
+      els.nextBtn.disabled = false;
+    }
+
+    function answer(actionName) {
+      if (state.answered) return;
+
+      const spot = state.current;
+      const selected = spot.actions.find(action => action.name === actionName);
+      const maxFreq = Math.max(...spot.actions.map(action => action.freq));
+      const bestActions = spot.actions.filter(action => action.freq === maxFreq).map(action => action.name);
+      const acceptable = selected && selected.freq >= Math.max(35, maxFreq - 18);
+      state.answered = true;
+      state.selected = actionName;
+
+      state.stats.total += 1;
+      if (!state.stats.byStreet[spot.street]) {
+        state.stats.byStreet[spot.street] = { total: 0, correct: 0 };
+      }
+      state.stats.byStreet[spot.street].total += 1;
+
+      if (acceptable) {
+        state.stats.correct += 1;
+        state.stats.streak += 1;
+        state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.streak);
+        state.stats.byStreet[spot.street].correct += 1;
+        state.stats.mistakes = state.stats.mistakes.filter(id => id !== spot.id);
+      } else {
+        state.stats.streak = 0;
+        if (!state.stats.mistakes.includes(spot.id)) {
+          state.stats.mistakes.push(spot.id);
+        }
+      }
+
+      saveStats();
+      showFeedback(acceptable, selected, bestActions);
+      updateStatsUI();
+      disableActions();
+    }
+
+    function showFeedback(isGood, selected, bestActions) {
+      const spot = state.current;
+      const rows = spot.actions
+        .slice()
+        .sort((a, b) => b.freq - a.freq)
+        .map(action => `
+          <li class="strategy-row">
+            <span>${action.name}</span>
+            <span class="bar"><span style="width: ${action.freq}%"></span></span>
+            <strong>${action.freq}%</strong>
+          </li>
+        `)
+        .join("");
+
+      els.feedback.className = "feedback";
+      els.feedback.innerHTML = `
+        <div class="feedback-head">
+          <span class="result-badge ${isGood ? "good" : "bad"}">${isGood ? "合理选择" : "需要复盘"}</span>
+          <span class="tag">你选：${selected ? selected.name : state.selected}</span>
+        </div>
+        <ul class="strategy-list">${rows}</ul>
+        <p class="explain">推荐主线：${bestActions.join(" / ")}。${spot.explanation}</p>
+      `;
+    }
+
+    function disableActions() {
+      document.querySelectorAll(".action-btn").forEach(button => {
+        button.disabled = true;
+      });
+    }
+
+    function updateStatsUI() {
+      const { total, correct, streak, bestStreak, mistakes } = state.stats;
+      const accuracy = total ? Math.round((correct / total) * 100) : 0;
+      els.accuracyTop.textContent = `${accuracy}%`;
+      els.streakTop.textContent = streak;
+      els.doneTop.textContent = total;
+      els.statTotal.textContent = total;
+      els.statAccuracy.textContent = `${accuracy}%`;
+      els.statBestStreak.textContent = bestStreak;
+      els.statMistakes.textContent = mistakes.length;
+    }
+
+    function renderRangeGrid() {
+      const current = comboKey([...state.current.hero]);
+      const hot = new Set(state.current.range);
+      const cells = [];
+
+      rankOrder.forEach((rowRank, rowIndex) => {
+        rankOrder.forEach((colRank, colIndex) => {
+          let key;
+          if (rowIndex === colIndex) {
+            key = rowRank + colRank;
+          } else if (rowIndex < colIndex) {
+            key = rowRank + colRank + "s";
+          } else {
+            key = colRank + rowRank + "o";
+          }
+
+          const classes = [
+            "range-cell",
+            hot.has(key) ? "hot" : "",
+            key === current ? "current" : ""
+          ].filter(Boolean).join(" ");
+          cells.push(`<span class="${classes}" title="${key}">${key}</span>`);
+        });
+      });
+
+      els.rangeGrid.innerHTML = cells.join("");
+    }
+
+    function resetStats() {
+      if (!confirm("确定清空训练统计和错题本？")) return;
+      state.stats = {
+        total: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        mistakes: [],
+        byStreet: {}
+      };
+      saveStats();
+      updateStatsUI();
+    }
+
+    function reviewMistakes() {
+      els.modeFilter.value = "mistakes";
+      pickSpot();
+    }
+
+    [els.streetFilter, els.difficultyFilter, els.spotFilter, els.modeFilter].forEach(select => {
+      select.addEventListener("change", pickSpot);
+    });
+
+    els.nextBtn.addEventListener("click", pickSpot);
+    els.resetBtn.addEventListener("click", resetStats);
+    els.reviewBtn.addEventListener("click", reviewMistakes);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    pickSpot();
+  </script>
+</body>
+</html>

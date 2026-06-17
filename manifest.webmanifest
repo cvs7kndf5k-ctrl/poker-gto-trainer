@@ -1,0 +1,25 @@
+{
+  "name": "GTO 德州扑克专项训练",
+  "short_name": "GTO训练",
+  "description": "单机德州扑克 GTO 决策训练器，支持移动端、错题本和离线缓存。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111316",
+  "theme_color": "#17674f",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
